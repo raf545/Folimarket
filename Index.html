@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Folimarket</title>
+  <style>
+    :root{
+      --bg:#0B0F17;
+      --panel:#0F172A;
+      --panel2:#111C33;
+      --line:#1F2A44;
+      --text:#E5E7EB;
+      --muted:#A3AAB8;
+      --accent:#7C3AED;
+      --good:#22C55E;
+      --warn:#F59E0B;
+      --bad:#EF4444;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 800px at 15% 10%, rgba(124,58,237,.18), transparent 60%),
+                  radial-gradient(1000px 700px at 80% 0%, rgba(34,197,94,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1100px;margin:0 auto;padding:0 18px}
+    .topbar{
+      position:sticky;top:0;z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(15,23,42,.55);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 0;
+      gap:14px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background: rgba(124,58,237,.14);
+      border:1px solid rgba(124,58,237,.35);
+      display:grid;place-items:center;
+      box-shadow: 0 10px 30px rgba(124,58,237,.12);
+      font-weight:800;color:var(--accent);
+    }
+    .brand .title{line-height:1.05}
+    .brand .title strong{display:block;font-size:15px}
+    .brand .title span{display:block;font-size:12px;color:var(--muted)}
+    .nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .pill{
+      display:flex;align-items:center;gap:10px;
+      background: rgba(15,23,42,.8);
+      border:1px solid var(--line);
+      padding:10px 12px;border-radius:16px;
+      transition:.2s border-color;
+    }
+    .pill:hover{border-color: rgba(124,58,237,.45)}
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(11,15,23,.5);
+      color:var(--text);
+      padding:10px 12px;border-radius:16px;
+      cursor:pointer;
+      transition:.2s transform,.2s border-color,.2s background;
+      font-weight:600;
+    }
+    .btn:hover{border-color: rgba(124,58,237,.45); transform: translateY(-1px)}
+    .btn.primary{
+      background: rgba(124,58,237,.95);
+      border-color: rgba(124,58,237,.95);
+    }
+    .btn.primary:hover{background: rgba(124,58,237,1); transform: translateY(-1px)}
+    .btn.danger:hover{border-color: rgba(239,68,68,.5)}
+    .muted{color:var(--muted)}
+    .page{padding:22px 0 40px}
+    .grid{display:grid;gap:14px}
+    .grid.cols2{grid-template-columns: 1fr 1fr}
+    @media (max-width: 920px){ .grid.cols2{grid-template-columns:1fr} }
+    .card{
+      background: rgba(15,23,42,.82);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:16px;
+      box-shadow: var(--shadow);
+    }
+    .card.soft{
+      background: rgba(15,23,42,.55);
+      box-shadow: none;
+    }
+    .card-title{
+      font-weight:800;
+      font-size:20px;
+      letter-spacing:.2px;
+      margin:0 0 6px 0;
+    }
+    .card-sub{margin:0;color:var(--muted);font-size:13px}
+    .field{margin-top:14px}
+    .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .input, select, textarea{
+      width:100%;
+      background: rgba(11,15,23,.65);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 12px;
+      outline:none;
+      transition:.2s border-color;
+      font-size:14px;
+    }
+    textarea{min-height:92px;resize:vertical}
+    .input:focus, select:focus, textarea:focus{border-color: rgba(124,58,237,.55)}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .row.space{justify-content:space-between}
+    .kpi{
+      display:flex;gap:10px;align-items:center;
+      padding:10px 12px;border-radius:16px;
+      background: rgba(11,15,23,.55);
+      border:1px solid var(--line);
+      font-size:13px;
+    }
+    .tag{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(11,15,23,.4);
+      font-size:12px;color:var(--muted);
+    }
+    .tag b{color:var(--text);font-weight:700}
+    .divider{height:1px;background:var(--line);margin:14px 0}
+    .markets{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width: 920px){ .markets{grid-template-columns:1fr} }
+    .market{
+      padding:14px;
+      border-radius: var(--radius);
+      border:1px solid var(--line);
+      background: rgba(15,23,42,.78);
+      transition:.2s border-color,.2s transform;
+    }
+    .market:hover{border-color: rgba(124,58,237,.45); transform: translateY(-1px)}
+    .market .meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .market .group{color:var(--muted);font-size:12px}
+    .status{
+      font-size:11px;font-weight:800;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(11,15,23,.55);
+      letter-spacing:.6px;
+    }
+    .status.open{border-color: rgba(34,197,94,.35); color: rgba(34,197,94,.95)}
+    .status.closed{border-color: rgba(245,158,11,.35); color: rgba(245,158,11,.95)}
+    .status.resolved{border-color: rgba(163,170,184,.35); color: rgba(163,170,184,.95)}
+    .market h3{margin:10px 0 6px;font-size:16px}
+    .market p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+    .market .foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .tiny{font-size:12px;color:var(--muted)}
+    .mono{font-family:var(--mono)}
+    .toast{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(11,15,23,.55);
+      color: var(--muted);
+      font-size:13px;
+      display:none;
+    }
+    .toast.show{display:block}
+    .right-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .hint{
+      font-size:12px;color:var(--muted);
+      margin-top:10px;
+    }
+    .linklike{cursor:pointer;color:rgba(124,58,237,1);font-weight:700}
+    .linklike:hover{text-decoration:underline}
+    .badge{
+      font-size:12px;
+      padding:6px 10px;border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(11,15,23,.45);
+    }
+    .center{
+      min-height: calc(100vh - 72px);
+      display:grid;place-items:center;
+      padding: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar" id="topbar" style="display:none;">
+    <div class="container">
+      <div class="topbar-inner">
+        <a class="brand" href="#" onclick="return goto('landing')">
+          <div class="logo">F</div>
+          <div class="title">
+            <strong>Folimarket</strong>
+            <span>group-driven markets</span>
+          </div>
+        </a>
+
+        <div class="nav-right">
+          <div class="pill" id="mePill" style="display:none;">
+            <div>
+              <div style="font-weight:800;font-size:13px" id="meHandle">user</div>
+              <div class="tiny mono" id="mePhone">+000</div>
+            </div>
+            <button class="btn" onclick="gotoProfile()">Profile</button>
+          </div>
+          <button class="btn danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="view-login" class="center">
+    <div class="container" style="width:100%;display:grid;place-items:center;">
+      <div class="card" style="width:100%;max-width:440px;">
+        <h1 class="card-title">Welcome to Folimarket</h1>
+        <p class="card-sub">Login with your phone number + one-time code</p>
+
+        <div class="divider"></div>
+
+        <div id="login-step-phone">
+          <div class="field">
+            <div class="label">Phone number</div>
+            <input class="input" id="phoneInput" placeholder="+9725xxxxxxxx" />
+          </div>
+          <button class="btn primary" style="width:100%;margin-top:14px;" onclick="requestOtp()">
+            Send code
+          </button>
+          <div class="hint">
+            Demo mode: the OTP is shown after you click “Send code”.
+          </div>
+        </div>
+
+        <div id="login-step-code" style="display:none;">
+          <div class="badge">Sent to <span class="mono" id="sentTo"></span></div>
+
+          <div class="field">
+            <div class="label">One-time code</div>
+            <input class="input mono" id="otpInput" placeholder="123456" />
+          </div>
+
+          <div class="row" style="margin-top:14px;">
+            <button class="btn primary" style="flex:1" onclick="verifyOtp()">Verify & login</button>
+            <button class="btn" style="flex:1" onclick="backToPhone()">Back</button>
+          </div>
+
+          <div class="toast show" id="otpToast"></div>
+        </div>
+
+        <div class="toast" id="loginToast"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LANDING -->
+  <div id="view-landing" class="page" style="display:none;">
+    <div class="container">
+      <div class="row space">
+        <div>
+          <div style="font-size:26px;font-weight:900;letter-spacing:.2px" id="landingTitle">Markets • Your groups</div>
+          <div class="muted" style="margin-top:6px;font-size:13px">
+            Bets suggested by the groups you belong to
+          </div>
+        </div>
+
+        <div class="right-actions">
+          <div class="kpi">
+            <span class="muted">Filter by group</span>
+            <select id="groupFilter" onchange="renderLanding()"></select>
+          </div>
+          <button class="btn" onclick="openCreateBet()">+ Create bet</button>
+        </div>
+      </div>
+
+      <div class="markets" id="marketsGrid"></div>
+
+      <div class="toast" id="landingToast"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="view-profile" class="page" style="display:none;">
+    <div class="container">
+      <div class="row space">
+        <div>
+          <div style="font-size:26px;font-weight:900" id="profileTitle">Profile</div>
+          <div class="muted" style="margin-top:6px;font-size:13px">
+            Your groups and created bets
+          </div>
+        </div>
+        <div class="right-actions">
+          <button class="btn" onclick="goto('landing')">Back to markets</button>
+        </div>
+      </div>
+
+      <div class="grid cols2" style="margin-top:16px;">
+        <div class="card soft">
+          <div style="font-weight:900;margin-bottom:10px;">Groups</div>
+          <div id="profileGroups"></div>
+        </div>
+        <div class="card soft">
+          <div style="font-weight:900;margin-bottom:10px;">Bets you created</div>
+          <div id="profileBets"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE BET MODAL -->
+  <div id="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:50;">
+    <div style="min-height:100%;display:grid;place-items:center;padding:18px;">
+      <div class="card" style="width:100%;max-width:560px;">
+        <div class="row space">
+          <div>
+            <div style="font-size:18px;font-weight:900;">Create a bet</div>
+            <div class="muted" style="font-size:12px;margin-top:4px;">Visible to members of the selected group</div>
+          </div>
+          <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <div class="label">Group</div>
+          <select id="createGroup"></select>
+        </div>
+        <div class="field">
+          <div class="label">Title</div>
+          <input class="input" id="createTitle" placeholder="Will BTC close above $100k this month?" />
+        </div>
+        <div class="field">
+          <div class="label">Description (optional)</div>
+          <textarea id="createDesc" placeholder="Add context / rationale..."></textarea>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <button class="btn primary" style="flex:1" onclick="createBet()">Create</button>
+          <button class="btn" style="flex:1" onclick="seedMoreDemoData()">Add demo bets</button>
+        </div>
+
+        <div class="hint">
+          This is a standalone demo (no server). For real OTP SMS + multi-user backend, you’d wire this to an API.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * Folimarket single-file demo
+ * - OTP is simulated (shown in UI). Not real SMS.
+ * - Data stored in localStorage.
+ */
+
+const LS = {
+  session: "foli_session",
+  db: "foli_db"
+};
+
+function nowISO(){ return new Date().toISOString(); }
+function uid(){ return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16); }
+
+function getDB(){
+  const raw = localStorage.getItem(LS.db);
+  if (raw) return JSON.parse(raw);
+  const db = {
+    users: [],
+    groups: [],
+    memberships: [], // {userId, groupId, role}
+    bets: []         // {id,title,desc,status,groupId,creatorId,createdAt}
+  };
+  localStorage.setItem(LS.db, JSON.stringify(db));
+  return db;
+}
+function setDB(db){ localStorage.setItem(LS.db, JSON.stringify(db)); }
+
+function getSession(){
+  const raw = localStorage.getItem(LS.session);
+  return raw ? JSON.parse(raw) : null;
+}
+function setSession(sess){ localStorage.setItem(LS.session, JSON.stringify(sess)); }
+function clearSession(){ localStorage.removeItem(LS.session); }
+
+function ensureSeeded(){
+  const db = getDB();
+  if (db.groups.length > 0) return;
+
+  const g1 = { id:"g_crypto", name:"Crypto Degens" };
+  const g2 = { id:"g_sports", name:"Sports Talk" };
+  const g3 = { id:"g_world",  name:"World Events" };
+  db.groups.push(g1,g2,g3);
+
+  // Create a demo user placeholder (actual user created at login)
+  setDB(db);
+}
+
+function normalizePhone(p){
+  return (p || "").trim();
+}
+
+function getOrCreateUserByPhone(phone){
+  const db = getDB();
+  let u = db.users.find(x => x.phone === phone);
+  if (!u){
+    u = { id: uid(), phone, handle: "user_" + Math.random().toString(16).slice(2,8) };
+    db.users.push(u);
+
+    // auto-join some groups
+    const pick = db.groups.slice(0,2);
+    pick.forEach((g, idx) => db.memberships.push({ userId: u.id, groupId: g.id, role: idx===0 ? "admin":"member" }));
+
+    // seed some bets for that user
+    db.bets.push(
+      { id: uid(), title:"Will BTC close above $100k this month?", desc:"Group sentiment is bullish after recent ETF flows.", status:"open", groupId:"g_crypto", creatorId:u.id, createdAt: nowISO() },
+      { id: uid(), title:"Will Team A win the final?", desc:"Injury report looks favorable and odds are shifting.", status:"open", groupId:"g_sports", creatorId:u.id, createdAt: nowISO() }
+    );
+    setDB(db);
+  }
+  return u;
+}
+
+function getUserGroups(userId){
+  const db = getDB();
+  const ms = db.memberships.filter(m => m.userId === userId);
+  return ms.map(m => {
+    const g = db.groups.find(x => x.id === m.groupId);
+    return { ...g, role: m.role };
+  }).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+function getLandingBets(userId, groupFilter){
+  const db = getDB();
+  const groupIds = new Set(getUserGroups(userId).map(g => g.id));
+  let bets = db.bets.filter(b => groupIds.has(b.groupId));
+  if (groupFilter) bets = bets.filter(b => b.groupId === groupFilter);
+  bets.sort((a,b)=> (b.createdAt||"").localeCompare(a.createdAt||""));
+  return bets.map(b => ({
+    ...b,
+    group: db.groups.find(g=>g.id===b.groupId),
+    creator: db.users.find(u=>u.id===b.creatorId)
+  }));
+}
+
+function getCreatedBets(userId){
+  const db = getDB();
+  return db.bets
+    .filter(b => b.creatorId === userId)
+    .sort((a,b)=> (b.createdAt||"").localeCompare(a.createdAt||""))
+    .map(b => ({...b, group: db.groups.find(g=>g.id===b.groupId)}));
+}
+
+/* Views */
+function show(id){
+  ["login","landing","profile"].forEach(v=>{
+    document.getElementById("view-"+v).style.display = (v===id) ? "" : "none";
+  });
+}
+
+function goto(view){
+  if (view !== "login" && !getSession()){
+    show("login"); document.getElementById("topbar").style.display="none";
+    return false;
+  }
+  show(view);
+  if (view === "landing") renderLanding();
+  if (view === "profile") renderProfile();
+  return false;
+}
+
+function updateTopbar(){
+  const sess = getSession();
+  const topbar = document.getElementById("topbar");
+  const mePill = document.getElementById("mePill");
+  if (!sess){
+    topbar.style.display="none";
+    mePill.style.display="none";
+    return;
+  }
+  const db = getDB();
+  const me = db.users.find(u=>u.id===sess.userId);
+  topbar.style.display="";
+  mePill.style.display="";
+  document.getElementById("meHandle").textContent = me?.handle || "user";
+  document.getElementById("mePhone").textContent = me?.phone || "";
+}
+
+/* Login / OTP (simulated) */
+let currentOtp = null;
+let currentPhone = null;
+
+function toast(elId, msg){
+  const el = document.getElementById(elId);
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(()=> el.classList.remove("show"), 3500);
+}
+
+function requestOtp(){
+  ensureSeeded();
+  const phone = normalizePhone(document.getElementById("phoneInput").value);
+  if (phone.length < 6){
+    toast("loginToast","Please enter a valid phone number.");
+    return;
+  }
+  currentPhone = phone;
+  currentOtp = String(Math.floor(100000 + Math.random()*900000));
+  document.getElementById("login-step-phone").style.display="none";
+  document.getElementById("login-step-code").style.display="";
+  document.getElementById("sentTo").textContent = phone;
+  document.getElementById("otpToast").textContent = "Demo OTP: " + currentOtp;
+  document.getElementById("otpToast").classList.add("show");
+}
+
+function backToPhone(){
+  document.getElementById("login-step-phone").style.display="";
+  document.getElementById("login-step-code").style.display="none";
+  currentOtp = null;
+  currentPhone = null;
+}
+
+function verifyOtp(){
+  const code = (document.getElementById("otpInput").value || "").trim();
+  if (!currentOtp || !currentPhone){
+    toast("loginToast","Please request a code first.");
+    return;
+  }
+  if (code !== currentOtp){
+    toast("loginToast","Invalid code. Try again (demo OTP is shown).");
+    return;
+  }
+  const user = getOrCreateUserByPhone(currentPhone);
+  setSession({ userId: user.id, at: nowISO() });
+  updateTopbar();
+  goto("landing");
+}
+
+/* Landing */
+function renderLanding(){
+  updateTopbar();
+  const sess = getSession();
+  if (!sess){ goto("login"); return; }
+
+  const userId = sess.userId;
+  const groups = getUserGroups(userId);
+
+  // populate filter
+  const filter = document.getElementById("groupFilter");
+  const prev = filter.value;
+  filter.innerHTML = "";
+  const optAll = document.createElement("option");
+  optAll.value = "";
+  optAll.textContent = "All my groups";
+  filter.appendChild(optAll);
+  groups.forEach(g=>{
+    const o=document.createElement("option");
+    o.value=g.id;
+    o.textContent=g.name;
+    filter.appendChild(o);
+  });
+  // keep selection if possible
+  filter.value = groups.some(g=>g.id===prev) ? prev : "";
+
+  const selectedGroupId = filter.value;
+  const selectedGroup = groups.find(g=>g.id===selectedGroupId);
+  document.getElementById("landingTitle").textContent = selectedGroup ? `Markets • ${selectedGroup.name}` : "Markets • Your groups";
+
+  const bets = getLandingBets(userId, selectedGroupId);
+
+  const grid = document.getElementById("marketsGrid");
+  grid.innerHTML = "";
+
+  if (bets.length === 0){
+    const empty = document.createElement("div");
+    empty.className="card soft";
+    empty.innerHTML = `<div style="font-weight:900;margin-bottom:6px;">No bets yet</div>
+      <div class="muted" style="font-size:13px;">Create one in a group you’re in.</div>`;
+    grid.appendChild(empty);
+    return;
+  }
+
+  bets.forEach(b=>{
+    const el = document.createElement("div");
+    el.className = "market";
+    const statusClass = (b.status||"open").toLowerCase();
+    el.innerHTML = `
+      <div class="meta">
+        <div class="group">${escapeHtml(b.group?.name || "Group")}</div>
+        <div class="status ${statusClass}">${escapeHtml((b.status||"open").toUpperCase())}</div>
+      </div>
+      <h3>${escapeHtml(b.title)}</h3>
+      <p>${escapeHtml(b.desc || "")}</p>
+      <div class="foot">
+        <div class="tiny">by <span class="linklike" onclick="gotoProfile()">${escapeHtml(b.creator?.handle || "user")}</span></div>
+        <div class="tiny mono">${formatDate(b.createdAt)}</div>
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function formatDate(iso){
+  try{
+    const d=new Date(iso);
+    return d.toLocaleDateString(undefined,{year:"2-digit",month:"short",day:"2-digit"}) + " " +
+           d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+  }catch{ return ""; }
+}
+
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* Profile */
+function gotoProfile(){ goto("profile"); }
+
+function renderProfile(){
+  updateTopbar();
+  const sess = getSession();
+  if (!sess){ goto("login"); return; }
+  const db = getDB();
+  const me = db.users.find(u=>u.id===sess.userId);
+  document.getElementById("profileTitle").textContent = (me?.handle || "User") + " • Profile";
+
+  // groups
+  const groups = getUserGroups(sess.userId);
+  const gEl = document.getElementById("profileGroups");
+  gEl.innerHTML = "";
+  if (groups.length === 0){
+    gEl.innerHTML = `<div class="muted" style="font-size:13px;">No groups yet.</div>`;
+  } else {
+    groups.forEach(g=>{
+      const row = document.createElement("div");
+      row.className = "pill";
+      row.style.justifyContent="space-between";
+      row.style.marginBottom="10px";
+      row.innerHTML = `
+        <div style="font-weight:800">${escapeHtml(g.name)}</div>
+        <div class="tiny muted">${escapeHtml(g.role || "member")}</div>
+      `;
+      gEl.appendChild(row);
+    });
+  }
+
+  // bets created
+  const bets = getCreatedBets(sess.userId);
+  const bEl = document.getElementById("profileBets");
+  bEl.innerHTML = "";
+  if (bets.length === 0){
+    bEl.innerHTML = `<div class="muted" style="font-size:13px;">No created bets yet.</div>`;
+  } else {
+    bets.forEach(b=>{
+      const item = document.createElement("div");
+      item.className="pill";
+      item.style.flexDirection="column";
+      item.style.alignItems="stretch";
+      item.style.gap="6px";
+      item.style.marginBottom="10px";
+      item.innerHTML = `
+        <div class="tiny muted">${escapeHtml(b.group?.name || "Group")}</div>
+        <div style="font-weight:900">${escapeHtml(b.title)}</div>
+        <div class="row space">
+          <div class="status ${escapeHtml((b.status||"open").toLowerCase())}">${escapeHtml((b.status||"open").toUpperCase())}</div>
+          <div class="tiny mono">${formatDate(b.createdAt)}</div>
+        </div>
+      `;
+      bEl.appendChild(item);
+    });
+  }
+}
+
+/* Create bet modal */
+function openCreateBet(){
+  const sess = getSession();
+  if (!sess){ goto("login"); return; }
+  const groups = getUserGroups(sess.userId);
+
+  const sel = document.getElementById("createGroup");
+  sel.innerHTML = "";
+  groups.forEach(g=>{
+    const o=document.createElement("option");
+    o.value=g.id;
+    o.textContent=g.name;
+    sel.appendChild(o);
+  });
+
+  document.getElementById("createTitle").value = "";
+  document.getElementById("createDesc").value = "";
+  document.getElementById("modal").style.display="";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+function createBet(){
+  const sess = getSession();
+  if (!sess){ goto("login"); return; }
+
+  const groupId = document.getElementById("createGroup").value;
+  const title = (document.getElementById("createTitle").value||"").trim();
+  const desc = (document.getElementById("createDesc").value||"").trim();
+
+  if (title.length < 3){
+    alert("Title must be at least 3 characters.");
+    return;
+  }
+
+  const db = getDB();
+  const groupIds = new Set(getUserGroups(sess.userId).map(g=>g.id));
+  if (!groupIds.has(groupId)){
+    alert("You are not a member of this group.");
+    return;
+  }
+
+  db.bets.push({
+    id: uid(),
+    title,
+    desc: desc || "",
+    status: "open",
+    groupId,
+    creatorId: sess.userId,
+    createdAt: nowISO()
+  });
+  setDB(db);
+
+  closeModal();
+  toast("landingToast","Bet created.");
+  renderLanding();
+}
+
+function seedMoreDemoData(){
+  const sess = getSession();
+  if (!sess){ goto("login"); return; }
+  const db = getDB();
+  const userId = sess.userId;
+  const groups = getUserGroups(userId);
+  if (groups.length === 0){ alert("Join a group first."); return; }
+
+  const titles = [
+    ["Will ETH outperform BTC this quarter?", "Alt season thesis vs macro headwinds."],
+    ["Will the next Fed decision be a hold?", "Watch CPI and jobs prints."],
+    ["Will underdog win on Sunday?", "Line moved after practice report."],
+    ["Will the election go to a runoff?", "Poll volatility remains high."],
+  ];
+  for (let i=0;i<titles.length;i++){
+    const g = groups[i % groups.length];
+    db.bets.push({
+      id: uid(),
+      title: titles[i][0],
+      desc: titles[i][1],
+      status: "open",
+      groupId: g.id,
+      creatorId: userId,
+      createdAt: new Date(Date.now() - (i+1)*3600*1000).toISOString()
+    });
+  }
+  setDB(db);
+  closeModal();
+  toast("landingToast","Added demo bets.");
+  renderLanding();
+}
+
+/* Logout */
+function logout(){
+  clearSession();
+  updateTopbar();
+  backToPhone();
+  document.getElementById("phoneInput").value="";
+  document.getElementById("otpInput").value="";
+  goto("login");
+}
+
+/* Boot */
+(function init(){
+  ensureSeeded();
+  updateTopbar();
+  const sess = getSession();
+  if (sess) goto("landing");
+  else goto("login");
+})();
+</script>
+</body>
+</html>
